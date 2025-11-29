@@ -1,19 +1,31 @@
-import React, { useState, useMemo } from 'react';
-import { SlidersHorizontal, X } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { SlidersHorizontal, X, Sparkles, RefreshCw } from 'lucide-react';
 import { MOCK_RESTAURANTS, AREAS } from '../mockData';
 import RestaurantCard from '../components/RestaurantCard';
 import RestaurantDetail from '../components/RestaurantDetail';
 import { Restaurant, SortOption } from '../types';
+import { fetchRestaurantsFromAI } from '../services/restaurantService';
 
 const Home: React.FC = () => {
+  const [restaurants, setRestaurants] = useState<Restaurant[]>(MOCK_RESTAURANTS);
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
   
   // Filter States
   const [sort, setSort] = useState<SortOption>('dist_low');
   const [openNow, setOpenNow] = useState(false);
   const [selectedArea, setSelectedArea] = useState<string>('');
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+
+  // Load initial data if area changes and we want dynamic data (Optional: could be triggered by button)
+  const handleAIFetch = async () => {
+      setLoading(true);
+      const data = await fetchRestaurantsFromAI(selectedArea || 'Hsinchu City');
+      setRestaurants(data);
+      setLoading(false);
+      setIsFilterOpen(false);
+  };
 
   const handleSave = (id: string) => {
     setSavedIds(prev => {
@@ -26,14 +38,15 @@ const Home: React.FC = () => {
   };
 
   const filteredRestaurants = useMemo(() => {
-    let result = [...MOCK_RESTAURANTS];
+    let result = [...restaurants];
 
     if (openNow) {
         result = result.filter(r => r.isOpen);
     }
 
     if (selectedArea) {
-        result = result.filter(r => r.area === selectedArea);
+        // If we fetched specific area data, this filter might be redundant but safe
+        result = result.filter(r => r.area.includes(selectedArea) || selectedArea.includes(r.area));
     }
 
     switch (sort) {
@@ -48,29 +61,44 @@ const Home: React.FC = () => {
     }
 
     return result;
-  }, [sort, openNow, selectedArea]);
+  }, [sort, openNow, selectedArea, restaurants]);
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
       {/* Header */}
-      <div className="bg-white px-6 pt-8 pb-4 sticky top-0 z-10 shadow-sm">
+      <div className="bg-white px-6 pt-8 pb-4 sticky top-0 z-10 shadow-sm flex justify-between items-end">
         <h1 className="text-2xl font-bold text-gray-800">
             Hi User,<br/>
             <span className="text-primary">where would you like to go?</span>
         </h1>
+        <button 
+            onClick={handleAIFetch}
+            disabled={loading}
+            className="p-2 bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-100 disabled:opacity-50"
+            title="Refresh Recommendations"
+        >
+            <RefreshCw size={20} className={loading ? "animate-spin" : ""} />
+        </button>
       </div>
 
       {/* List */}
       <div className="p-4 space-y-4">
-        {filteredRestaurants.map(restaurant => (
-            <RestaurantCard 
-                key={restaurant.id} 
-                data={restaurant} 
-                onPress={() => setSelectedRestaurant(restaurant)}
-                onSave={handleSave}
-                isSaved={savedIds.has(restaurant.id)}
-            />
-        ))}
+        {loading ? (
+            <div className="flex flex-col items-center justify-center py-20 text-gray-400 gap-4">
+                <Sparkles size={48} className="text-primary animate-pulse" />
+                <p>Asking AI for the best places...</p>
+            </div>
+        ) : (
+            filteredRestaurants.map(restaurant => (
+                <RestaurantCard 
+                    key={restaurant.id} 
+                    data={restaurant} 
+                    onPress={() => setSelectedRestaurant(restaurant)}
+                    onSave={handleSave}
+                    isSaved={savedIds.has(restaurant.id)}
+                />
+            ))
+        )}
       </div>
 
       {/* Filter Trigger */}
@@ -85,7 +113,8 @@ const Home: React.FC = () => {
       {/* Filter Modal */}
       {isFilterOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-end justify-center animate-in fade-in duration-200">
-            <div className="bg-white w-full rounded-t-3xl p-6 space-y-6 animate-in slide-in-from-bottom-10 duration-300 max-h-[85vh] overflow-y-auto">
+            {/* Added max-h-[85vh] and pb-24 to ensure content fits and button is visible */}
+            <div className="bg-white w-full rounded-t-3xl p-6 space-y-6 animate-in slide-in-from-bottom-10 duration-300 max-h-[85vh] overflow-y-auto pb-24">
                 <div className="flex justify-between items-center">
                     <h2 className="text-xl font-bold">Filter & Sort</h2>
                     <button onClick={() => setIsFilterOpen(false)} className="p-2 bg-gray-100 rounded-full"><X size={20}/></button>
@@ -132,7 +161,7 @@ const Home: React.FC = () => {
 
                  <button 
                     onClick={() => setIsFilterOpen(false)}
-                    className="w-full bg-primary text-white font-bold py-3 rounded-xl shadow-lg"
+                    className="w-full bg-primary text-white font-bold py-3 rounded-xl shadow-lg mt-4"
                 >
                     Apply Filters
                 </button>
