@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Plus, X, Info, Clock, DollarSign, Star, MapPin, ChevronLeft, Heart, Share2, Sparkles, Edit2, Crown, Check, History, Users } from 'lucide-react';
+import { Plus, X, Info, Clock, DollarSign, Star, MapPin, ChevronLeft, Heart, Share2, Sparkles, Edit2, Crown, Check, History, Users, Wifi, WifiOff } from 'lucide-react';
 import { motion, useMotionValue, useTransform, PanInfo, useAnimation } from 'framer-motion';
 import { useSearchParams } from 'react-router-dom';
 import { io, Socket } from 'socket.io-client';
@@ -73,6 +73,7 @@ const GroupForm: React.FC<GroupFormProps> = ({ initialData, onBack, onSubmit, is
     const handleSubmit = () => {
         const id = initialData?.id || Math.random().toString(36).substring(7);
         // We use window.location.host to allow local network joining
+        // Note: Port 3000 is usually frontend, 3001 backend. Link should point to frontend.
         const inviteLink = `${window.location.protocol}//${window.location.host}/#/group?join=${id}`;
 
         const newGroup: Group = {
@@ -163,13 +164,18 @@ const GroupForm: React.FC<GroupFormProps> = ({ initialData, onBack, onSubmit, is
 };
 
 // 3. Group Detail View
-const GroupDetailView = ({ group, onBack, onStart, onEdit, loading, realMembers }: { group: Group, onBack: () => void, onStart: () => void, onEdit: () => void, loading?: boolean, realMembers: string[] }) => {
+const GroupDetailView = ({ group, onBack, onStart, onEdit, loading, realMembers, isConnected }: { group: Group, onBack: () => void, onStart: () => void, onEdit: () => void, loading?: boolean, realMembers: string[], isConnected: boolean }) => {
     
-    // Construct local link dynamically
     const displayLink = `${window.location.protocol}//${window.location.host}/#/group?join=${group.id}`;
 
     return (
     <div className="p-6 pt-8 min-h-screen bg-gray-50 pb-32">
+        {/* Connection Status */}
+        <div className={`fixed top-4 right-4 z-50 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-md ${isConnected ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+            {isConnected ? <Wifi size={12}/> : <WifiOff size={12}/>}
+            {isConnected ? 'Connected' : 'Disconnected'}
+        </div>
+
         {/* Group Info Card */}
         <div className="bg-white rounded-2xl p-6 shadow-sm space-y-4 mb-6">
             <div className="flex justify-between items-start">
@@ -188,8 +194,9 @@ const GroupDetailView = ({ group, onBack, onStart, onEdit, loading, realMembers 
             </div>
 
             <div className="bg-blue-50 p-3 rounded-lg border border-blue-100 relative">
-                <div className="text-xs text-blue-500 font-bold mb-1 flex items-center gap-1"><Share2 size={12}/> Join Link (Local Network)</div>
-                <div className="text-sm text-blue-700 truncate select-all">{displayLink}</div>
+                <div className="text-xs text-blue-500 font-bold mb-1 flex items-center gap-1"><Share2 size={12}/> Invite Friends (Use same Wi-Fi)</div>
+                <div className="text-sm text-blue-700 break-all">{displayLink}</div>
+                <p className="text-[10px] text-blue-400 mt-1">Make sure backend is running on {window.location.hostname}:3001</p>
             </div>
         </div>
 
@@ -202,7 +209,7 @@ const GroupDetailView = ({ group, onBack, onStart, onEdit, loading, realMembers 
                 {group.history && group.history.length > 0 && <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>}
              </button>
 
-             <button onClick={onStart} disabled={loading} className="flex-1 py-4 bg-primary text-white rounded-xl font-bold shadow-lg hover:bg-red-500 active:scale-95 transition-transform flex justify-center items-center gap-2 disabled:opacity-70">
+             <button onClick={onStart} disabled={loading || !isConnected} className="flex-1 py-4 bg-primary text-white rounded-xl font-bold shadow-lg hover:bg-red-500 active:scale-95 transition-transform flex justify-center items-center gap-2 disabled:opacity-50 disabled:grayscale">
                  {loading ? <Sparkles className="animate-spin" size={20}/> : <Sparkles size={20}/>}
                  {loading ? "Loading..." : (group.status === 'COMPLETED' ? "Restart" : "Start Session")}
              </button>
@@ -215,7 +222,7 @@ const GroupDetailView = ({ group, onBack, onStart, onEdit, loading, realMembers 
             </div>
             <div className="space-y-2">
                 {realMembers.length > 0 ? realMembers.map((m, i) => (
-                    <div key={i} className="flex items-center gap-3">
+                    <div key={i} className="flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2">
                         <div className="w-8 h-8 bg-green-100 text-green-700 rounded-full flex items-center justify-center text-xs font-bold">{m[0].toUpperCase()}</div>
                         <span className="text-gray-700">{m}</span>
                         {i === 0 && <span className="text-xs bg-gray-200 px-2 rounded">Host</span>}
@@ -438,6 +445,7 @@ const GroupPage: React.FC = () => {
   const [view, setView] = useState<'LIST' | 'CREATE' | 'EDIT' | 'DETAIL' | 'SWIPE' | 'VOTING' | 'WINNER'>('LIST');
   const [searchParams, setSearchParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
+  const [isConnected, setIsConnected] = useState(false);
   
   // Persistent Groups State using LocalStorage
   const [groups, setGroups] = useState<Group[]>(() => {
@@ -481,13 +489,22 @@ const GroupPage: React.FC = () => {
       }
 
       // Initialize Socket connection
-      const socket = io(`http://${window.location.hostname}:3001`);
+      const backendUrl = `http://${window.location.hostname}:3001`;
+      console.log(`Connecting to backend at: ${backendUrl}`);
+      
+      const socket = io(backendUrl);
       socketRef.current = socket;
 
       socket.on('connect', () => {
+          console.log("Socket connected");
+          setIsConnected(true);
           if (joinGroupId) {
               socket.emit('join_room', { groupId: joinGroupId, userName });
           }
+      });
+
+      socket.on('disconnect', () => {
+          setIsConnected(false);
       });
 
       socket.on('update_members', (members: string[]) => {
@@ -507,7 +524,7 @@ const GroupPage: React.FC = () => {
       return () => {
           socket.disconnect();
       };
-  }, [searchParams, userName]); // Run once on mount or param change
+  }, [searchParams, userName]); 
 
   const handleCreateOrUpdate = (groupData: Group) => {
       let newGroups;
@@ -531,14 +548,13 @@ const GroupPage: React.FC = () => {
       if (!selectedGroup) return;
       setLoading(true);
 
-      // Call Backend to fetch Real Google Data and Start Session
       try {
         const restaurants = await startGroupSession(selectedGroup);
         setSessionRestaurants(restaurants);
         setLoading(false);
         setView('SWIPE');
       } catch (e) {
-        alert("Could not start session. Make sure server.js is running.");
+        console.error("Failed start", e);
         setLoading(false);
       }
   };
@@ -593,6 +609,7 @@ const GroupPage: React.FC = () => {
                 onStart={handleStartSession}
                 onEdit={() => setView('EDIT')}
                 loading={loading}
+                isConnected={isConnected}
             />
         )}
 

@@ -10,15 +10,14 @@
         theme: {
           extend: {
             colors: {
-              primary: '#FF5A5F', // Tinder/Appetizing Red-Pink
-              secondary: '#FF8C42', // Warm Orange
+              primary: '#FF5A5F',
+              secondary: '#FF8C42',
             }
           }
         }
       }
     </script>
     <style>
-      /* Hide scrollbar for cleaner swipe views */
       .no-scrollbar::-webkit-scrollbar {
         display: none;
       }
@@ -30,25 +29,25 @@
   <script type="importmap">
 {
   "imports": {
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0",
+    "dotenv": "https://aistudiocdn.com/dotenv@^17.2.3",
+    "framer-motion": "https://aistudiocdn.com/framer-motion@^12.23.24",
     "react/": "https://aistudiocdn.com/react@^19.2.0/",
     "react": "https://aistudiocdn.com/react@^19.2.0",
-    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.554.0",
-    "framer-motion": "https://aistudiocdn.com/framer-motion@^12.23.24",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
     "react-router-dom": "https://aistudiocdn.com/react-router-dom@^7.9.6",
-    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
-    "socket.io-client": "https://cdn.socket.io/4.7.5/socket.io.esm.min.js",
-    "cors": "https://aistudiocdn.com/cors@^2.8.5",
-    "dotenv": "https://aistudiocdn.com/dotenv@^17.2.3",
-    "express": "https://aistudiocdn.com/express@^5.1.0",
     "axios": "https://aistudiocdn.com/axios@^1.13.2",
-    "http": "https://aistudiocdn.com/http@^0.0.1-security",
-    "socket.io": "https://aistudiocdn.com/socket.io@^4.8.1"
+    "socket.io": "https://aistudiocdn.com/socket.io@^4.8.1",
+    "socket.io-client": "https://aistudiocdn.com/socket.io-client@^4.8.1",
+    "cors": "https://aistudiocdn.com/cors@^2.8.5",
+    "express": "https://aistudiocdn.com/express@^5.1.0",
+    "http": "https://aistudiocdn.com/http@^0.0.1-security"
   }
 }
 </script>
 </head>
   <body>
     <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
   </body>
 </html>
