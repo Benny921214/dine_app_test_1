@@ -171,9 +171,9 @@ const GroupDetailView = ({ group, onBack, onStart, onEdit, loading, realMembers,
     return (
     <div className="p-6 pt-8 min-h-screen bg-gray-50 pb-32">
         {/* Connection Status */}
-        <div className={`fixed top-4 right-4 z-50 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-md ${isConnected ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+        <div className={`fixed top-4 right-4 z-50 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-md ${isConnected ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
             {isConnected ? <Wifi size={12}/> : <WifiOff size={12}/>}
-            {isConnected ? 'Connected' : 'Disconnected'}
+            {isConnected ? 'Connected' : 'Offline Mode'}
         </div>
 
         {/* Group Info Card */}
@@ -209,7 +209,7 @@ const GroupDetailView = ({ group, onBack, onStart, onEdit, loading, realMembers,
                 {group.history && group.history.length > 0 && <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>}
              </button>
 
-             <button onClick={onStart} disabled={loading || !isConnected} className="flex-1 py-4 bg-primary text-white rounded-xl font-bold shadow-lg hover:bg-red-500 active:scale-95 transition-transform flex justify-center items-center gap-2 disabled:opacity-50 disabled:grayscale">
+             <button onClick={onStart} disabled={loading} className="flex-1 py-4 bg-primary text-white rounded-xl font-bold shadow-lg hover:bg-red-500 active:scale-95 transition-transform flex justify-center items-center gap-2 disabled:opacity-50 disabled:grayscale">
                  {loading ? <Sparkles className="animate-spin" size={20}/> : <Sparkles size={20}/>}
                  {loading ? "Loading..." : (group.status === 'COMPLETED' ? "Restart" : "Start Session")}
              </button>
