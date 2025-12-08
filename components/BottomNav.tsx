@@ -1,6 +1,7 @@
+
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Users, Heart, Search } from 'lucide-react';
+import { Home, Users, Heart, Search, Database } from 'lucide-react';
 
 const BottomNav: React.FC = () => {
   const location = useLocation();
@@ -21,9 +22,9 @@ const BottomNav: React.FC = () => {
         <Heart size={24} />
         <span className="text-xs mt-1">Saved</span>
       </Link>
-      <Link to="/search" className={`flex flex-col items-center ${isActive('/search') ? 'text-primary' : 'text-gray-400'}`}>
-        <Search size={24} />
-        <span className="text-xs mt-1">Search</span>
+      <Link to="/admin" className={`flex flex-col items-center ${isActive('/admin') ? 'text-primary' : 'text-gray-400'}`}>
+        <Database size={24} />
+        <span className="text-xs mt-1">Admin</span>
       </Link>
     </div>
   );

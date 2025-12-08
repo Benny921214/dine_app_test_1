@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Star, Clock, Heart, MapPin } from 'lucide-react';
 import { Restaurant } from '../types';
@@ -10,6 +11,24 @@ interface Props {
 }
 
 const RestaurantCard: React.FC<Props> = ({ data, onPress, onSave, isSaved }) => {
+  
+  // Determine primary image
+  let imgUrl = 'https://via.placeholder.com/400?text=No+Photo';
+  
+  if (data.photos && data.photos.length > 0) {
+      const primary = data.photos.find(p => p.isPrimary) || data.photos[0];
+      imgUrl = primary.url;
+  } else if (data.images && data.images.length > 0) {
+      // Legacy fallback
+      imgUrl = data.images[0];
+  }
+
+  // If the URL comes from our proxy, we can add maxwidth params.
+  const isProxy = imgUrl.includes('/api/photo/') || imgUrl.includes('googleusercontent');
+  const srcSet = isProxy 
+    ? `${imgUrl}${imgUrl.includes('?') ? '&' : '?'}maxwidth=400 400w, ${imgUrl}${imgUrl.includes('?') ? '&' : '?'}maxwidth=800 800w`
+    : undefined;
+
   return (
     <div 
       onClick={onPress}
@@ -20,7 +39,7 @@ const RestaurantCard: React.FC<Props> = ({ data, onPress, onSave, isSaved }) => 
         {/* Left Content */}
         <div className="flex-1 p-3 flex flex-col justify-between">
           <div>
-            <h3 className="font-bold text-lg leading-tight text-gray-800 mb-1">{data.name}</h3>
+            <h3 className="font-bold text-lg leading-tight text-gray-800 mb-1 line-clamp-2">{data.name}</h3>
             <div className="flex items-center text-yellow-500 text-sm font-medium">
               <Star size={14} fill="#EAB308" className="mr-1"/>
               {data.rating}
@@ -47,8 +66,15 @@ const RestaurantCard: React.FC<Props> = ({ data, onPress, onSave, isSaved }) => 
         </div>
 
         {/* Right Content (Image + Dist) */}
-        <div className="w-32 h-full relative bg-gray-200">
-            <img src={data.images[0]} alt={data.name} className="w-full h-full object-cover" />
+        <div className="w-32 h-full relative bg-gray-200 shrink-0">
+            <img 
+              src={imgUrl} 
+              srcSet={srcSet}
+              sizes="(max-width: 600px) 400px, 800px"
+              alt={`${data.name} - Photo`}
+              className="w-full h-full object-cover" 
+              loading="lazy"
+            />
             <div className="absolute bottom-1 right-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded">
                 {data.distanceKm} KM
             </div>
@@ -62,6 +88,7 @@ const RestaurantCard: React.FC<Props> = ({ data, onPress, onSave, isSaved }) => 
             onSave(data.id);
         }}
         className="absolute top-2 right-2 p-1.5 bg-white/80 backdrop-blur-sm rounded-full shadow-sm"
+        aria-label={isSaved ? "Unsave restaurant" : "Save restaurant"}
       >
         <Heart size={18} fill={isSaved ? "#FF5A5F" : "none"} color={isSaved ? "#FF5A5F" : "#666"} />
       </button>

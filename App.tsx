@@ -1,9 +1,11 @@
+
 import React from 'react';
 import { HashRouter, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
 import Group from './pages/Group';
 import Saved from './pages/Saved';
 import Search from './pages/Search';
+import Admin from './pages/Admin';
 import BottomNav from './components/BottomNav';
 
 const App: React.FC = () => {
@@ -15,6 +17,7 @@ const App: React.FC = () => {
           <Route path="/group" element={<Group />} />
           <Route path="/saved" element={<Saved />} />
           <Route path="/search" element={<Search />} />
+          <Route path="/admin" element={<Admin />} />
         </Routes>
         <BottomNav />
       </div>

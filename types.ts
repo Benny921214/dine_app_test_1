@@ -1,28 +1,53 @@
+
+export interface RestaurantPhoto {
+  id: string;
+  url: string;
+  isPrimary: boolean;
+  source: 'GOOGLE' | 'UPLOAD' | 'URL';
+  uploadedAt?: string;
+}
+
 export interface Restaurant {
   id: string;
   name: string;
-  rating: number;
-  userRatingsTotal?: number;
-  distanceKm: number; // Calculated or from API
-  priceLevel?: number; // 0-4 scale
-  avgCostMin: number; // Estimate based on priceLevel
-  avgCostMax: number; // Estimate based on priceLevel
-  avgWaitMin: number; // Mock or estimate
-  avgWaitMax: number; // Mock or estimate
-  mealTimeHours: number;
-  hours: string; // formatted string or open_now
   address: string;
-  phone: string;
-  services: string[];
-  foodTypes: string[];
-  seats: number;
-  area: string;
-  isOpen: boolean;
-  images: string[]; // URLs (proxied from Google)
-  description: string; // Generated summary
   lat: number;
   lng: number;
-  googlePlaceId: string;
+  
+  description: string;
+  categories: string[];
+  
+  rating: number;
+  userRatingsTotal?: number;
+  priceLevel: number; // 0-4
+  
+  // Computed for UI
+  distanceKm: number;
+  
+  // Estimates
+  avgCostMin: number;
+  avgCostMax: number;
+  avgWaitMin: number;
+  avgWaitMax: number;
+  
+  opening_hours: string; // Simplified string for display
+  isOpen: boolean;
+  
+  phone: string;
+  
+  photos: RestaurantPhoto[];
+  
+  googlePlaceId?: string;
+  
+  createdAt?: string;
+  updatedAt?: string;
+  
+  // Legacy/UI compat fields
+  images?: string[]; // Deprecated in favor of photos, but kept for compat if needed
+  area?: string;
+  foodTypes?: string[]; // mapped to categories
+  services?: string[];
+  mealTimeHours?: number;
 }
 
 export interface HistoryItem {
